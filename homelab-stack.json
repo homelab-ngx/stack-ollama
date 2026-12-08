@@ -52,9 +52,10 @@
         "label": "Open WebUI data",
         "path": "/var/lib/private/open-webui",
         "exclude": [
-          { "pattern": "/data/**/*.db*", "reason": "The live databases. The database copies cover them." },
+          { "pattern": "/data/*.db*", "reason": "The live database. The database copies cover it." },
           { "pattern": "/data/**/*.sqlite3*", "reason": "The live SQLite databases. The database copies cover them." },
           { "pattern": "/data/cache/**", "reason": "Temporary cache files." },
+          { "pattern": "/static/**", "reason": "Static web assets, copied from the package at every start." },
           { "pattern": "/hf_home/**", "reason": "Downloaded Hugging Face models. Open WebUI downloads them again." },
           { "pattern": "/transformers_home/**", "reason": "Cached sentence-transformer models. Open WebUI downloads them again." }
         ]

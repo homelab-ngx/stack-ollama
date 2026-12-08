@@ -27,7 +27,7 @@ Pull models from Open WebUI under Admin Panel > Settings > Models, or from the
 host with `ollama pull`:
 
 ```bash
-systemd-run -M ollama --wait --pipe -- /run/current-system/sw/bin/ollama pull llama3.2:1b
+systemd-run -M ollama --wait --pipe -E HOME=/root -- /run/current-system/sw/bin/ollama pull llama3.2:1b
 ```
 
 ## The Ollama API route
@@ -128,9 +128,10 @@ The stack recommends these folders. None is backed up until you add it to a back
 
 - Database copies: `/var/backup/open-webui` in the stack.
 - Open WebUI data: `/var/lib/private/open-webui` in the stack.
-  - Without `/data/**/*.db*`. The live databases. The database copies cover them.
+  - Without `/data/*.db*`. The live database. The database copies cover it.
   - Without `/data/**/*.sqlite3*`. The live SQLite databases. The database copies cover them.
   - Without `/data/cache/**`. Temporary cache files.
+  - Without `/static/**`. Static web assets, copied from the package at every start.
   - Without `/hf_home/**`. Downloaded Hugging Face models. Open WebUI downloads them again.
   - Without `/transformers_home/**`. Cached sentence-transformer models. Open WebUI downloads them again.
 
