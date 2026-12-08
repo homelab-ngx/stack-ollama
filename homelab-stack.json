@@ -1,0 +1,65 @@
+{
+  "$schema": "https://homelab-ngx.com/schema/stack-1.json",
+  "version": "1.1",
+  "name": "ollama",
+  "description": "Ollama local model runner and Open WebUI chat interface.",
+  "nixpkgs": "nixos-unstable",
+  "services": [
+    {
+      "unit": "open-webui.service",
+      "label": "Open WebUI",
+      "description": "User-friendly AI interface supporting Ollama and OpenAI-compatible APIs.",
+      "upstream": "https://openwebui.com",
+      "package": "config.services.open-webui.package"
+    },
+    {
+      "unit": "ollama.service",
+      "label": "Ollama",
+      "description": "Get up and running with DeepSeek, Qwen, Gemma and other models locally.",
+      "upstream": "https://ollama.com",
+      "package": "config.services.ollama.package"
+    }
+  ],
+  "grants": {
+    "routes": [
+      { "host": "chat", "port": 8080, "max_body": "100MB", "reason": "Open WebUI web interface and file uploads." },
+      { "host": "ollama", "port": 11434, "reason": "Ollama HTTP API for clients on your private network (no authentication)." }
+    ]
+  },
+  "variables": [
+    {
+      "name": "MODELS_DIR",
+      "kind": "path",
+      "required": true,
+      "mount": "/pool/ollama",
+      "owner": "ollama",
+      "group": "ollama",
+      "description": "Downloaded Ollama model weights. The stack's ollama user and group take its owner and group."
+    },
+    {
+      "name": "OIDC_ISSUER_URL",
+      "kind": "env",
+      "description": "Your OIDC provider's issuer URL, such as https://auth.example.com. Set it with the two below to sign in to Open WebUI through the provider."
+    },
+    { "name": "OIDC_CLIENT_ID", "kind": "env", "description": "The client ID the provider gave Open WebUI." },
+    { "name": "OIDC_CLIENT_SECRET", "kind": "secret", "description": "The client secret the provider gave Open WebUI." }
+  ],
+  "backup": {
+    "prepare": "open-webui-dump.service",
+    "folders": [
+      { "label": "Database copies", "path": "/var/backup/open-webui" },
+      {
+        "label": "Open WebUI data",
+        "path": "/var/lib/private/open-webui",
+        "exclude": [
+          { "pattern": "/data/**/*.db*", "reason": "The live databases. The database copies cover them." },
+          { "pattern": "/data/**/*.sqlite3*", "reason": "The live SQLite databases. The database copies cover them." },
+          { "pattern": "/data/cache/**", "reason": "Temporary cache files." },
+          { "pattern": "/hf_home/**", "reason": "Downloaded Hugging Face models. Open WebUI downloads them again." },
+          { "pattern": "/transformers_home/**", "reason": "Cached sentence-transformer models. Open WebUI downloads them again." }
+        ]
+      }
+    ]
+  },
+  "health": { "http": { "port": 8080, "path": "/health" } }
+}
